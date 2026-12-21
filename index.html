@@ -1,0 +1,135 @@
+<!doctype html><html lang=ja><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>ポケット人間｜定時を取り戻せ！</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(#364365 1px,transparent 2px) 0 0/16px 16px,#17213e;color:#22203d;font:bold 16px system-ui;text-align:center;min-height:100svh;display:grid;place-items:center}main{width:min(960px,98vw);margin:12px auto}header,footer{color:white;display:flex;align-items:center;justify-content:space-between;padding:10px;font:bold 14px monospace;letter-spacing:2px}section{border:5px solid #151932;border-radius:16px;overflow:hidden;background:#fff7da;box-shadow:0 7px #101529}article{position:relative}canvas{width:100%;display:block;image-rendering:pixelated}h1{position:absolute;top:9%;width:100%;margin:0;color:#ffdf50;font-size:min(10vw,98px);letter-spacing:-.075em;font-weight:1000;paint-order:stroke fill;-webkit-text-stroke:.115em #222040;text-shadow:0 .09em #ed503c,0 .15em #222040;transform:rotate(-4deg)}h1 span{color:white}b{background:#26203f;color:white;padding:5px 12px;border-radius:6px;display:inline-block}h1 b{display:block;width:fit-content;margin:1em auto;font-size:.18em;letter-spacing:.2em;text-shadow:none;-webkit-text-stroke:0}aside{padding:18px;border-top:4px solid}button{font:inherit;color:inherit;background:#fffefa;border:3px solid;border-radius:9px;box-shadow:0 4px #25213f;padding:11px 16px;cursor:pointer;touch-action:manipulation}button:hover,button:focus-visible{background:#ffdf62;transform:translateY(-2px)}button:active{transform:translateY(3px);box-shadow:none}button:disabled{opacity:.48;cursor:default}.gold{background:#ffce40}.red{background:#ff806b}.blue{background:#74e1d5}nav{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}nav button{flex:auto}p{line-height:1.7;margin:0 0 14px}small{display:block;font-size:.78em;margin-top:3px}header button{padding:4px 10px;color:white;background:#283756;border:1px solid #8296bb}footer{color:#acc3e2;font-size:12px}.strip{display:flex;justify-content:space-between;position:absolute;top:4%;width:96%;left:2%;font-size:clamp(11px,2vw,18px)}i{display:block;background:#696080;margin-top:4px}em{height:7px;display:block;background:#63edac}.book{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}.book button{padding:7px}.hit{animation:hit .18s}@keyframes hit{50%{transform:translateX(5px);filter:brightness(1.4)}}@media(max-width:620px){body{font-size:14px}aside{padding:12px}button{padding:9px}.book{grid-template-columns:repeat(2,1fr)}footer,header{letter-spacing:0}}
+</style>
+<main><header>◆ POKENIN　/　ぽけにん<button id=sound onclick="mute=!mute;this.innerText=mute?'♪ OFF':'♪ ON'">♪ ON</button></header><section><article><canvas width=360 height=164></canvas><div id=hud></div></article><aside id=ui></aside></section><footer><span id=status>POCKET HUMAN</span><span id=save>1 PLAYER</span></footer></main>
+<script>
+const c=document.querySelector('canvas'),g=c.getContext('2d'),ink='#241e3c',cream='#fff6d9',col=['#ff644b','#397de9','#16ab87','#d45199','#ffad29','#8460db']
+let mute=false,audio
+function beep(f=550,t=0){if(mute||!window.AudioContext)return;audio??=new AudioContext();let o=audio.createOscillator(),v=audio.createGain(),n=audio.currentTime+t;o.type='square';o.frequency.value=f;v.gain.setValueAtTime(.026,n);v.gain.exponentialRampToValueAtTime(.0001,n+.16);o.connect(v).connect(audio.destination);o.start(n);o.stop(n+.17)}
+document.addEventListener('click',()=>beep())
+function r(x,y,w,h,k){g.fillStyle=k;g.fillRect(x,y,w,h)}
+function box(x,y,w,h,k){r(x-1,y-1,w+2,h+2,ink);r(x,y,w,h,k)}
+let zone=0,cast=[],screen='',tick=0
+function person(i,x,y,s){
+g.save();g.translate(x,y);g.scale(s,s)
+let a=col[i%6],hair=['#713c32','#282443','#963a29','#faba51','#543447'][i%5],skin=['#ffcd98','#ed9e69','#ffe0ad'][i%3]
+r(-10,-1,21,2,'#33234355')
+for(let j of [-5,2]){box(j,-6,3,5,'#465080');box(j-1,-2,5,2,ink)}
+g.translate(0,(tick+i)%4<2?0:-1)
+box(-6,-13,13,8,a);box(-8,-11,3,5,skin);box(6,-11,3,5,skin)
+r(-3,-13,7,2,cream);r(0,-11,1,4,cream)
+box(-7,-24,15,11,hair);box(-6,-21,13,8,skin);r(-6,-22,9,3,hair);r(-6,-20,2,3,hair)
+for(let j of [-2,4]){r(j,-18,1,3,ink);r(j-1,-15,2,1,'#f4876d')}
+if(i%4==1||i>=20){r(-5,-19,12,1,ink);for(let j of [-4,2])box(j,-18,4,2,i>=20?ink:'#9fefff')}
+if(i===0||i===8){box(-7,-27,15,5,cream);for(let j of [-6,-1,4])box(j,-30,5,4,cream);r(-6,-27,15,3,cream);r(-4,-10,9,5,cream)}
+else if(i%4==2){box(-7,-25,15,4,a);box(0,-22,11,1,a)}
+else if(i%4==3){box(-10,-26,6,6,hair);r(-8,-23,3,3,a)}
+else if(i%4==0){box(-6,-26,12,3,hair);r(-3,-28,4,3,hair)}
+if(i>=20){r(-1,-12,3,6,'red');for(let j of [-6,0,6])r(j,-29,3,6,'gold');r(-6,-25,15,3,'gold')}
+g.restore()}
+function draw(){
+let z=zone
+r(0,0,360,164,['#66d9fa','#ffac83','#9292ef','#425399','#ffb9dc'][z])
+for(let j=0;j<7;j++){let x=(j*73+tick)%440-60,y=13+j*37%52;r(x,y,46,5,cream);r(x+9,y-6,26,7,cream);r(x+15,y-10,14,6,cream)}
+for(let j=0;j<24;j++){let h=12+j*17%39,x=j*16;r(x,93-h,15,h,'#547abb');for(let k=0;k<h-4;k+=6)r(x+3,96-h+k,8,2,'#a5d8ec')}
+r(0,116,360,48,'#787598');r(0,118,360,12,'#fbdca9');r(0,130,360,3,ink)
+for(let j=0;j<16;j++)r(j*24,153,13,3,cream)
+for(let j=0;j<6;j++){
+let x=j*62-7,y=72+(j*7+z*3)%13,a=col[(j+z)%6]
+box(x,y,58,119-y,cream);box(x-2,y-3,62,4,a)
+for(let k=0;k<3;k++){box(x+5+k*17,101,13,17,'#427599');r(x+6+k*17,102,10,8,'#89dcea')}
+for(let k=0;k<8;k++)box(x-2+k*8,94,7,7,k%2?a:cream)
+g.fillStyle=ink;g.font='bold 9px monospace';g.textAlign='center';g.fillText(['BAKERY','IT LAB','FLOWER','COFFEE','HOTEL','MART'][(j+z)%6],x+29,91)
+if(j%2==0){box(x+56,93,4,30,'#a45a45');box(x+48,89,20,19,'#209879');box(x+51,82,14,17,'#72cd64');r(x+52,96,11,6,'#72cd64')}}
+cast.forEach((i,j)=>person(i,Math.round(360*(j+1)/(cast.length+1)),147,cast.length>4?2:3))
+}
+setInterval(()=>{tick++;draw()},240)
+const data=`パン屋 焼きたて直送 食パンの耳にも有休を。
+IT社長 強制再起動 社員は僕とプリンターです。
+花屋 バラの包囲網 水曜は水やりだけで帰りたい。
+美容師 前髪革命 今日は何センチ残業します？
+配達員 不在票乱舞 玄関前に休日を置いときます。
+車掌 駆け込み禁止 終電のあと、僕は徒歩です。
+漁師 一本釣り 魚より先に腰が上がらん。
+写真家 逆光フラッシュ 笑って！…目が死んでますよ。
+寿司職人 時価アタック 今日のおすすめは早退。
+看護師 特大お注射 体温より勤務時間が高いですね。
+弁護士 異議あり 残業代の件、詳しく。
+消防士 放水砲 炎上案件と聞いて来ました。
+漫画家 締切破り 来週の私なら描ける。
+警備員 完全封鎖 社長も入館証をお願いします。
+秘書 予定全消去 その会議、夢の中でどうぞ。
+会計士 経費で落とす 地球は消耗品ですか？
+清掃員 一斉清掃 まず無駄な朝礼を掃きます。
+落語家 座布団返し おあとがよろしいようで。帰ります。
+宇宙飛行士 無重力キック 宇宙に出ても圏内だった。
+有休の神 全休宣言 申請書は燃やした。休め。
+商店会長 回覧板地獄 定時？うちに時計はない！
+港の所長 雨天決行 海は年中無休だぞ！
+編集長 無限リテイク いいね！全部やり直そう！
+永久残業王 月曜ループ 日曜の夜を消せば、誰も憂鬱にならん！`.split('\n').map(x=>x.split(' '))
+const N=i=>data[i][0],types=['情熱','知恵','癒し'],towns=['朝日商店街','夕凪ふ頭','星見通り','不夜城ビル','休日横丁'],key='pokenin-v1'
+let S,B,actions=[],count=()=>Object.keys(S.people).length,L=i=>Math.min(20,1+Math.floor(S.people[i].xp/10)),hp=i=>32+L(i)*6+S.people[i].life*8+i%4*2,atk=i=>7+L(i)*2+S.people[i].power*3+i%3
+try{S=JSON.parse(localStorage.getItem(key))}catch{}
+function write(){try{localStorage.setItem(key,JSON.stringify(S));save.innerText='✓ 自動保存済み'}catch{save.innerText='保存不可'}}
+function btn(label,fn,cls='',off=false){return '<button class="'+cls+'" onclick="actions['+(actions.push(fn)-1)+']()" '+(off?'disabled':'')+'>'+label+'</button>'}
+function show(ids,msg,buttons,top='',grid=false){
+cast=ids;draw();hud.innerHTML=top;ui.innerHTML='<p>'+msg+'</p><nav class="'+(grid?'book':'')+'">'+buttons+'</nav>';document.getElementById('status').innerText=S?'名刺帳 '+count()+'/20 '+(count()===20?'★人望のかたまり ':'')+'◆ '+S.stage+'/4　¥'+S.cash:'POCKET HUMAN　★　01';window.scrollTo(0,0)}
+function title(){actions=[];zone=0;show([2,1,0,3,4],'',(S?btn('▶　つづきから',()=>S.pending?ending():map(S.stage),'gold'):'')+btn('はじめから',()=>{if(!S||confirm('新しい相棒を選ぶと以前の記録が消えます。進みますか？'))intro()},S?'':'gold')+btn('遊び方',()=>help(title)),'<h1>ポケット<span>人間</span><b>★　定時を取り戻せ！　★</b></h1>')}
+function help(back){actions=[];show([0,1,2],'各地区で地元の仲間を３人集め、地区ボスに勝とう。<br>相手のHPを半分以下にして名刺を渡すと必ず仲間になる。<br>情熱 → 知恵 → 癒し → 情熱 の順に有利で、攻撃が1.4倍。<br>防御で被害を減らし、気合を２ためる。交代はターン消費なし。<br>必殺技は情熱が大ダメージ、知恵が敵の攻撃を半減、癒しは自分のHPを25%回復。<br>戦闘後は全快。出場枠３人に経験値。名刺帳で編成と育成ができる。',btn('戻る',back))}
+function intro(){actions=[];show([0,1,2],'日曜、午後５時。町中の時計から「６」が消えた。<br>「これより、定時を廃止します」── 市内放送の声が笑う。<br>ポケットに残ったのは３枚の名刺。最初に誰に電話する？',[0,1,2].map(i=>btn(N(i)+'<small>'+types[i]+'・'+data[i][1]+'</small>',()=>{S={stage:0,cash:100,people:{},team:[]};join(i,1);map(0,'「'+data[i][2]+'」　'+N(i)+'が仲間になった！')})).join(''))}
+function join(i,l){S.people[i]={xp:(l-1)*10,power:0,life:0};if(S.team.length<3)S.team.push(i);write()}
+function locals(z){return Array.from({length:z===3?5:z===4?3:4},(_,k)=>k+z*4+(z===4?1:0))}
+function map(z=zone,msg=''){
+zone=z;actions=[];B=null;write()
+let ids=locals(z),n=ids.filter(i=>S.people[i]).length,goal=z===4?'最後の名刺を探そう':z<S.stage?'地区クリア！':n<3?'この街の仲間を集めよう　'+n+'/3':'地区ボスに挑もう！'
+show(ids,'<b>'+towns[z]+'</b>　'+goal+'<br>'+(msg||['店のシャッターが閉まらない。まずは顔見知りに声をかけよう。','帰りの船が出ない。桟橋で誰かがタイムカードを釣っている。','空には赤字で「修正希望」。星の位置まで直されていた。','最上階からキーボードの音がする。エレベーターに下りボタンはない。','日曜だけ開く小さな横丁。今日はみんな私服だ。'][z]),ids.map(i=>btn((S.people[i]?'✓ ':'')+N(i)+'<small>'+types[i%3]+' ・ '+(S.people[i]?'特訓':'会う')+'</small>',()=>start(i))).join('')+(z<4?btn('★ ボス戦',()=>start(20+z),'red',n<3):'')+'</nav><br><nav>'+btn('名刺帳・育成',book,'gold')+btn('街を移動',travel,'blue')+btn('遊び方',()=>help(()=>map()))+btn('タイトル',title))}
+function travel(){actions=[];show(S.team,'行き先を選ぼう',towns.slice(0,S.stage+1).map((v,i)=>btn(v,()=>map(i))).join(''))}
+function book(){actions=[];show(S.team,'<b>名刺帳　'+count()+'/20</b>　数字は出場順。選んで育成・交代。 '+btn('街へ',()=>map()),data.slice(0,20).map(([v],i)=>btn(S.people[i]?(S.team.includes(i)?(S.team.indexOf(i)+1)+'・':'')+v+'<small>Lv.'+L(i)+'</small>':'No.'+(i+1)+'　？',()=>detail(i),S.team.includes(i)?'blue':'',!S.people[i])).join(''),'',true)}
+function detail(i){actions=[];let p=S.people[i],pts=L(i)-1-p.life-p.power
+function grow(k){p[k]++;write();detail(i)}
+show([i],'<b>'+N(i)+'　Lv.'+L(i)+'</b>　'+types[i%3]+'　HP '+hp(i)+'　攻撃 '+atk(i)+'<br>「'+data[i][2]+'」<br>必殺技　'+data[i][1]+'　／　経験値 '+(L(i)==20?'MAX':p.xp%10+'/10')+'　育成点 '+pts,btn('攻撃＋3',()=>grow('power'),'gold',!pts)+btn('HP＋8',()=>grow('life'),'gold',!pts)+btn('研修 ¥100',()=>{S.cash-=100;p.xp+=10;write();detail(i)},'blue',S.cash<100||L(i)==20)+btn('先頭にする',()=>{S.team=[i,...S.team.filter(j=>j!==i)].slice(0,3);write();book()})+btn('戻る',book))}
+function start(i){
+let boss=i>=20,l=1+zone*3+(boss?2:i%2),max=boss?[112,235,390,650][zone]:26+l*6
+B={i,boss,l,max,h:max,team:S.team.map(hp),a:0,t:0,q:0,tea:1,phase:false}
+battle(N(i)+'「'+data[i][2]+'」')}
+function advantage(a,b){return (a+1)%3===b%3?1.4:1}
+function heavy(){return B.t%3===2||B.phase&&B.t%3===1}
+function battle(msg){
+actions=[]
+let {i,h,l,max,a,team,q,boss}=B,j=S.team[a],ready=h*2<=max
+function bar(id,lv,v,m){return '<b>'+N(id)+' Lv.'+lv+'　'+types[id%3]+'<i><em style="width:'+v/m*100+'%"></em></i>'+v+' / '+m+'</b>'}
+show([j,i],msg+'<br><b>次の敵行動　'+(heavy()?'⚠ '+data[i][1]+'・強打':'通常攻撃')+'</b>　気合 '+('★'.repeat(q)+'☆'.repeat(3-q)),
+btn('攻撃'+(advantage(j,i)>1?' ↑':''),()=>turn(0),'gold')+btn('防御 ＋2',()=>turn(1))+btn(data[j][1]+' ★3<small>'+['大ダメージ','被害半減','HP回復'][j%3]+'</small>',()=>turn(2),'red',q<3)+btn('お茶 ×'+B.tea,()=>turn(3),'',!B.tea||team[a]===hp(j))+(!boss&&!S.people[i]?btn(ready?'名刺を渡す！':'名刺（HP半分以下）',()=>finish(true),'blue',!ready):'')+'</nav><br><nav>'+S.team.map((k,n)=>btn((n===a?'▶ ':'')+N(k)+' '+team[n],()=>{B.a=n;battle(N(k)+'に交代！')},'',!team[n]||n===a)).join('')+btn('撤退',()=>map()),'<div class=strip>'+bar(j,L(j),team[a],hp(j))+bar(i,l,h,max)+'</div>')}
+function turn(k){
+let b=B,{i,a,team}=b,j=S.team[a],msg=''
+if(k===0||k===2){
+let d=Math.round(atk(j)*advantage(j,i)*(k===2?(j%3===0?3:2.15):1))
+if(!b.boss&&!S.people[i]&&k===0&&b.h>1)d=Math.min(d,b.h-1);if(k===2&&j%3===2)team[a]=Math.min(hp(j),team[a]+Math.ceil(hp(j)/4));b.h-=d;msg=(k?data[j][1]:'攻撃')+'！ '+d+'ダメージ。';beep(k?160:260,.06)
+if(b.h<=0)return finish(false)
+}else if(k===3){team[a]=Math.min(hp(j),team[a]+Math.ceil(hp(j)*.65));b.tea--;msg='お茶で回復。'}
+else msg='身を守った！'
+b.q=k===2?0:Math.min(3,b.q+(k===1?2:k===0?1:0))
+let hit=Math.round((3+b.l*1.45+(b.boss?3:0))*advantage(i,j)*(heavy()?2.4:1)*(k===1?.18:k===2&&j%3===1?.5:1))
+team[a]=Math.max(0,team[a]-hit);b.t++;msg+='　'+N(j)+'に '+hit+'ダメージ。'
+if(!team[a]){b.a=team.findIndex(v=>v>0);if(b.a<0)return result('全員、電池切れ…','休んで全回復した。名刺帳から研修や育成を試そう。',()=>map());msg+=N(j)+'は退勤！'}
+if(i===23&&b.h<=b.max/2&&!b.phase){b.phase=true;msg+='「では、二次会だ！」強打が増えた！'}
+battle(msg);c.classList.remove('hit');void c.offsetWidth;c.classList.add('hit')}
+function result(t,m,fn){actions=[];show(S.team,'<b>'+t+'</b><br>'+m,btn('次へ ▶',fn,'gold'))}
+function finish(caught){
+let {i,boss,l}=B,x=boss?15:7,gold=boss?160:55,up=[]
+for(let j of S.team){let before=L(j);S.people[j].xp+=x;if(L(j)>before)up.push(N(j))}
+S.cash+=gold
+if(caught)join(i,l)
+let clear=boss&&S.stage===zone
+if(clear&&++S.stage===4)S.pending=true
+write();[523,659,784,1046].forEach((v,k)=>beep(v,k*.12))
+result(caught?N(i)+'が仲間になった！':N(i)+'に勝利！','出場メンバーに経験値＋'+x+'　¥'+gold+' 獲得<br>'+(up.length?up.join('・')+' Lv.UP！ 名刺帳で育成しよう。':''),()=>{
+if(clear&&S.stage===4)return ending()
+if(clear)return result(towns[zone]+' 奪還！',['会長が回覧板の裏から「６」の破片を取り出した。続きは港の冷凍庫だという。','凍った「６」を解凍したら、明日の新聞が出てきた。「町民、全員退職へ」','新聞は誤植だった。正しくは「町民、全員就職へ」。赤ん坊にまで辞令が届いた。黒幕は本社にいる。'][zone],()=>map(S.stage))
+if(caught&&count()===20)return result('★ 名刺帳完成　20 / 20 ★','全員の休みがそろった。集合写真を撮るはずが、全員寝坊した。<br>称号「人望のかたまり」',()=>map())
+map()})}
+function ending(){zone=4;result('18時00分','「……帰っても、誰もいないんだ」<br>王が握りしめていたのは、期限の切れた二人分の映画券だった。',()=>result('ポケット人間　― 完 ―',N(S.team[0])+'は王に名刺を渡した。「明日、休みだろ？ 映画に行こうよ」<br>街に夕飯の匂いが戻ってきた。ポケットの中で、時計が一度だけ鳴った。<br>★ クリア後の街「休日横丁」が開放された！',()=>{S.pending=false;map(4)}))}
+title()
+</script></html>
